@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNSS – Feuille de Soins Maladie</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cnss-green: #007A4D;
+    --cnss-dark: #1a2e24;
+    --cnss-light: #e8f5ef;
+    --cnss-border: #b0ccbe;
+    --cnss-accent: #d4a017;
+    --text: #1c2b23;
+    --muted: #5a7a68;
+    --white: #ffffff;
+    --bg: #f4f7f5;
+    --section-bg: #fafcfb;
+    --radius: 6px;
+    --shadow: 0 2px 12px rgba(0,122,77,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ─── TOP BAR ─── */
+  .top-bar {
+    background: var(--cnss-dark);
+    color: #fff;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .top-bar span:last-child { direction: rtl; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: var(--cnss-green);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+  }
+  .logo-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+  .logo-box .logo-ar { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 11px; font-weight: 600; color: var(--cnss-green); direction: rtl; }
+  .logo-box .logo-fr { font-size: 18px; font-weight: 700; color: var(--cnss-green); letter-spacing: 0.08em; }
+  .logo-box .logo-sub { font-size: 9px; color: var(--muted); }
+
+  .header-titles { flex: 1; text-align: center; }
+  .header-titles h1 { color: #fff; font-size: 22px; font-weight: 600; letter-spacing: 0.02em; }
+  .header-titles h1 span { display: block; font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 18px; direction: rtl; font-weight: 500; opacity: .9; margin-bottom: 2px; }
+  .header-ref {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 8px 14px;
+    text-align: center;
+    color: #fff;
+    font-size: 11px;
+    min-width: 160px;
+  }
+  .header-ref strong { display: block; font-size: 13px; letter-spacing: 0.05em; }
+
+  /* ─── TABS NAV ─── */
+  .tabs-nav {
+    background: var(--cnss-dark);
+    display: flex;
+    padding: 0 32px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    padding: 14px 20px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .tab-btn:hover { color: #fff; }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--cnss-accent); }
+
+  /* ─── MAIN WRAPPER ─── */
+  .main { max-width: 960px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* progress */
+  .progress-bar { display: flex; gap: 10px; margin-bottom: 28px; align-items: center; }
+  .progress-bar .step { flex: 1; height: 4px; background: var(--cnss-border); border-radius: 4px; transition: background .3s; }
+  .progress-bar .step.done { background: var(--cnss-green); }
+  .progress-bar .step.active { background: var(--cnss-accent); }
+  .progress-label { font-size: 12px; color: var(--muted); text-align: right; flex-shrink: 0; }
+
+  /* ─── SECTION CARDS ─── */
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--cnss-border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: none;
+  }
+  .section-card.visible { display: block; }
+
+  .card-head {
+    background: var(--cnss-light);
+    border-bottom: 2px solid var(--cnss-green);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-head h2 { font-size: 14px; font-weight: 600; color: var(--cnss-dark); letter-spacing: 0.03em; text-transform: uppercase; }
+  .card-head .ar { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 13px; color: var(--muted); direction: rtl; }
+  .card-body { padding: 20px; }
+
+  /* ─── FORM GRID ─── */
+  .form-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .col-1 { grid-template-columns: 1fr; }
+  .col-2 { grid-template-columns: 1fr 1fr; }
+  .col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .col-2-1 { grid-template-columns: 2fr 1fr; }
+  .col-1-2 { grid-template-columns: 1fr 2fr; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .form-group label .ar-label {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    direction: rtl;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+    color: var(--cnss-green);
+  }
+  .required::after { content: ' *'; color: #c0392b; }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  input[type="tel"],
+  select,
+  textarea {
+    border: 1.5px solid var(--cnss-border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--cnss-green);
+    box-shadow: 0 0 0 3px rgba(0,122,77,0.12);
+  }
+  input::placeholder { color: #b0c4b8; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* CIN styled input */
+  .cin-input-wrap { position: relative; }
+  .cin-input-wrap input { letter-spacing: 0.12em; font-weight: 500; padding-right: 40px; }
+  .cin-input-wrap::after {
+    content: 'CIN';
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 10px; font-weight: 700; color: var(--cnss-green);
+  }
+
+  /* matriculation dashes */
+  .matriculation-wrap { display: flex; gap: 4px; align-items: center; }
+  .matriculation-wrap input { max-width: 36px; padding: 8px 6px; text-align: center; font-weight: 600; }
+  .matriculation-wrap .sep { color: var(--cnss-border); font-size: 18px; font-weight: 300; }
+
+  /* radio / checkbox groups */
+  .radio-group, .check-group { display: flex; gap: 16px; flex-wrap: wrap; padding: 4px 0; }
+  .radio-item, .check-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .radio-item input[type="radio"],
+  .check-item input[type="checkbox"] {
+    width: 17px; height: 17px;
+    accent-color: var(--cnss-green);
+    cursor: pointer;
+  }
+  .radio-item span, .check-item span { user-select: none; }
+  .radio-item .ar, .check-item .ar {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    font-size: 12px; color: var(--muted); direction: rtl;
+  }
+
+  /* ─── TABLE ACTES ─── */
+  .actes-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .actes-table th {
+    background: var(--cnss-light);
+    border: 1px solid var(--cnss-border);
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--cnss-dark);
+    font-size: 11px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .actes-table th .ar { display: block; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; text-transform: none; font-size: 11px; color: var(--muted); direction: rtl; }
+  .actes-table td { border: 1px solid #dde8e3; padding: 4px; vertical-align: middle; }
+  .actes-table td input, .actes-table td select {
+    border: none; border-radius: 3px; padding: 6px 8px;
+    font-size: 12.5px; background: transparent; width: 100%;
+  }
+  .actes-table td input:focus, .actes-table td select:focus {
+    background: var(--cnss-light); box-shadow: none;
+    border: 1px solid var(--cnss-green);
+  }
+  .actes-table tr.data-row:nth-child(even) td { background: #f9fbfa; }
+  .actes-table tr.data-row:hover td { background: #eef6f1; }
+
+  .add-row-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 10px; padding: 7px 14px;
+    background: var(--cnss-light); border: 1.5px dashed var(--cnss-green);
+    border-radius: var(--radius); color: var(--cnss-green);
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background .2s;
+  }
+  .add-row-btn:hover { background: #d1eddf; }
+
+  /* ─── INPE BOX ─── */
+  .inpe-box {
+    background: var(--bg);
+    border: 1px solid var(--cnss-border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 10px;
+  }
+  .inpe-box label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; display: block; }
+  .inpe-digits { display: flex; gap: 3px; }
+  .inpe-digits input { width: 30px; padding: 6px 4px; text-align: center; font-size: 13px; font-weight: 600; }
+
+  /* ─── SIGNATURE BOX ─── */
+  .sig-box {
+    border: 1.5px dashed var(--cnss-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .sig-box:hover { border-color: var(--cnss-green); background: var(--cnss-light); }
+  .sig-box p { font-size: 12px; color: var(--muted); }
+  .sig-box .icon { font-size: 28px; }
+
+  /* ─── TYPE DE SOINS ─── */
+  .soins-type-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 8px; }
+  .soin-card {
+    border: 2px solid var(--cnss-border);
+    border-radius: 8px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+  }
+  .soin-card input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .soin-card:hover { border-color: var(--cnss-green); background: var(--cnss-light); }
+  .soin-card.selected { border-color: var(--cnss-green); background: var(--cnss-light); }
+  .soin-card .icon { font-size: 22px; margin-bottom: 6px; display: block; }
+  .soin-card .fr { font-size: 13px; font-weight: 600; color: var(--cnss-dark); }
+  .soin-card .ar { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 11px; color: var(--muted); direction: rtl; }
+
+  /* ─── ATTESTATION ─── */
+  .attestation-box {
+    background: linear-gradient(135deg, #f0f8f4 0%, #e8f5ef 100%);
+    border: 1px solid var(--cnss-green);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 12.5px;
+    color: var(--cnss-dark);
+    line-height: 1.6;
+  }
+  .attestation-box .ar { font-family: 'IBM Plex Sans Arabic', sans-serif; direction: rtl; text-align: right; font-size: 12px; color: var(--muted); }
+
+  /* ─── FOOTER NAV ─── */
+  .footer-nav {
+    position: sticky;
+    bottom: 0;
+    background: var(--white);
+    border-top: 2px solid var(--cnss-border);
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .btn {
+    padding: 10px 26px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .2s;
+    border: none;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--cnss-border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--cnss-green); color: var(--cnss-green); }
+  .btn-primary {
+    background: var(--cnss-green);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0,122,77,0.3);
+  }
+  .btn-primary:hover { background: #006640; transform: translateY(-1px); }
+  .btn-print {
+    background: var(--cnss-dark);
+    color: #fff;
+  }
+  .btn-print:hover { background: #0f1f17; }
+  .btn-accent {
+    background: var(--cnss-accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(212,160,23,0.3);
+  }
+
+  .step-indicator { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 80px; right: 24px;
+    background: var(--cnss-dark); color: #fff;
+    padding: 12px 20px; border-radius: 8px;
+    font-size: 13px; z-index: 999;
+    transform: translateY(20px); opacity: 0;
+    transition: all .3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── PRINT ─── */
+  @media print {
+    .tabs-nav, .footer-nav, .top-bar, .add-row-btn, .btn { display: none !important; }
+    .section-card { display: block !important; page-break-inside: avoid; }
+    body { background: #fff; }
+    .site-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .col-2, .col-3 { grid-template-columns: 1fr; }
+    .soins-type-grid { grid-template-columns: 1fr 1fr; }
+    .site-header { flex-direction: column; text-align: center; }
+    .main { padding: 16px 12px 80px; }
+  }
+
+  /* divider */
+  .divider { border: none; border-top: 1px solid var(--cnss-border); margin: 16px 0; }
+
+  /* badge */
+  .badge {
+    display: inline-block; padding: 2px 8px;
+    background: var(--cnss-light); color: var(--cnss-green);
+    border-radius: 20px; font-size: 10.5px; font-weight: 600;
+    border: 1px solid var(--cnss-border);
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <span>Caisse Nationale de Sécurité Sociale – Maroc &nbsp;|&nbsp; Réf : 610-1-02</span>
+  <span>الصندوق الوطني للضمان الاجتماعي</span>
+</div>
+
+<!-- SITE HEADER -->
+<header class="site-header">
+  <div class="logo-box">
+    <span class="logo-ar">الضمان الاجتماعي</span>
+    <span class="logo-fr">CNSS</span>
+    <span class="logo-sub">La décision de vous protéger</span>
+  </div>
+  <div class="header-titles">
+    <h1>
+      <span>ورقة العلاجات المتعلقة بالمرض</span>
+      Feuille de Soins Maladie
+    </h1>
+  </div>
+  <div class="header-ref">
+    <span>Direction de l'Assurance Maladie</span>
+    <strong>Obligatoire</strong>
+    <span>Réf. 610-1-02</span>
+  </div>
+</header>
+
+<!-- TABS NAV -->
+<nav class="tabs-nav">
+  <button class="tab-btn active" onclick="showTab(0)">1. Assuré(e)</button>
+  <button class="tab-btn" onclick="showTab(1)">2. Bénéficiaire &amp; Médecin</button>
+  <button class="tab-btn" onclick="showTab(2)">3. Actes Médicaux</button>
+  <button class="tab-btn" onclick="showTab(3)">4. Biologie &amp; Imagerie</button>
+  <button class="tab-btn" onclick="showTab(4)">5. Ordonnances &amp; Dispositifs</button>
+  <button class="tab-btn" onclick="showTab(5)">6. Récapitulatif</button>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="step active" id="p0"></div>
+    <div class="step" id="p1"></div>
+    <div class="step" id="p2"></div>
+    <div class="step" id="p3"></div>
+    <div class="step" id="p4"></div>
+    <div class="step" id="p5"></div>
+    <span class="progress-label">Étape <span id="step-num">1</span>/6</span>
+  </div>
+
+  <!-- ══════ TAB 0: ASSURÉ ══════ -->
+  <div class="section-card visible" id="tab-0">
+    <div class="card-head">
+      <h2>Informations de l'Assuré(e)</h2>
+      <span class="ar">معلومات المؤمّن له / لها</span>
+    </div>
+    <div class="card-body">
+
+      <div class="form-row col-2">
+        <div class="form-group">
+          <label class="required">N° Dossier <span class="ar-label">رقم الملف</span></label>
+          <input type="text" id="num-dossier" placeholder="Ex: 2024-MA-000001">
+        </div>
+        <div class="form-group">
+          <label>Type de demande <span class="ar-label">نوع الطلب</span></label>
+          <select>
+            <option value="">-- Sélectionner --</option>
+            <option>Entente préalable</option>
+            <option>Exécution</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="form-row col-2">
+        <div class="form-group">
+          <label class="required">Nom et Prénom <span class="ar-label">الاسم العائلي والشخصي</span></label>
+          <input type="text" id="nom-assure" placeholder="Nom complet de l'assuré(e)">
+        </div>
+        <div class="form-group">
+          <label class="required">N° Immatriculation <span class="ar-label">رقم التسجيل</span></label>
+          <input type="text" id="num-immat" placeholder="XX-XX-XXXXXX-XX" maxlength="20">
+        </div>
+      </div>
+
+      <div class="form-row col-2">
+        <div class="form-group">
+          <label class="required">N° CIN <span class="ar-label">رقم بطاقة التعريف الوطنية</span></label>
+          <div class="cin-input-wrap">
+            <input type="text" id="cin-assure" placeholder="AB123456" maxlength="10">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Adresse <span class="ar-label">العنوان</span></label>
+          <input type="text" id="adresse" placeholder="Adresse complète">
+        </div>
+      </div>
+
+      <div class="form-row col-2">
+        <div class="form-group">
+          <label class="required">Montant des frais (Dhs) <span class="ar-label">مبلغ المصاريف</span></label>
+          <input type="number" id="montant" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Nombre de pièces jointes <span class="ar-label">عدد الوثائق المرفقة</span></label>
+          <input type="number" id="nb-pieces" placeholder="0" min="0">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════ TAB 1: BÉNÉFICIAIRE & MÉDECIN ══════ -->
+  <div class="section-card" id="tab-1">
+
+    <!-- Bénéficiaire -->
+    <div class="card-head">
+      <h2>Bénéficiaire des Soins</h2>
+      <span class="ar">المستفيد من العلاجات</span>
+    </div>
+    <div class="card-body">
+
+      <div class="form-row col-1">
+        <div class="form-group">
+          <label>Lien de parenté <span class="ar-label">علاقة القرابة</span></label>
+          <div class="radio-group">
+            <label class="radio-item">
+              <input type="radio" name="lien" value="assure" onchange="toggleBenef(false)">
+              <span>Assuré(e) lui-même</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="lien" value="conjoint" onchange="toggleBenef(true)">
+              <span>Conjoint(e) <span class="ar">زوج/زوجة</span></span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="lien" value="enfant" onchange="toggleBenef(true)">
+              <span>Enfant <span class="ar">ابن/ابنة</span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="benef-fields">
+        <div class="form-row col-2">
+          <div class="form-group">
+            <label>Nom et Prénom du bénéficiaire <span class="ar-label">اسم المستفيد</span></label>
+            <input type="text" id="nom-benef" placeholder="Nom complet">
+          </div>
+          <div class="form-group">
+            <label>Date de naissance <span class="ar-label">تاريخ الازدياد</span></label>
+            <input type="date" id="dob-benef">
+          </div>
+        </div>
+        <div class="form-row col-2">
+          <div class="form-group">
+            <label>N° CIN du bénéficiaire <span class="ar-label">بطاقة التعريف</span></label>
+            <div class="cin-input-wrap"><input type="text" id="cin-benef" placeholder="AB123456"></div>
+          </div>
+          <div class="form-group">
+            <label>Sexe <span class="ar-label">الجنس</span></label>
+            <div class="radio-group">
+              <label class="radio-item"><input type="radio" name="sexe" value="M"><span>Masculin ذكر</span></label>
+              <label class="radio-item"><input type="radio" name="sexe" value="F"><span>Féminin أنثى</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="form-row col-1">
+          <div class="form-group">
+            <label>INPE et Code à Barres <span class="ar-label">الرقم الوطني الاستدلالي</span></label>
+            <div class="inpe-box">
+              <label>Saisir les 12 chiffres INPE</label>
+              <div class="inpe-digits" id="inpe-benef-digits">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+                <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Type de soins -->
+      <div class="form-group">
+        <label>Type de soins <span class="ar-label">نوع العلاجات</span></label>
+        <div class="soins-type-grid" id="soins-grid">
+          <div class="soin-card" onclick="selectSoin(this,'hospitalisation')">
+            <input type="radio" name="soin" value="hospitalisation">
+            <span class="icon">🏥</span>
+            <div class="fr">Hospitalisation</div>
+            <div class="ar">استشفاء</div>
+          </div>
+          <div class="soin-card" onclick="selectSoin(this,'maternite')">
+            <input type="radio" name="soin" value="maternite">
+            <span class="icon">🤱</span>
+            <div class="fr">Maternité</div>
+            <div class="ar">أمومة</div>
+          </div>
+          <div class="soin-card" onclick="selectSoin(this,'accident')">
+            <input type="radio" name="soin" value="accident">
+            <span class="icon">🚑</span>
+            <div class="fr">Accident</div>
+            <div class="ar">حادثة</div>
+          </div>
+          <div class="soin-card" onclick="selectSoin(this,'maladie')">
+            <input type="radio" name="soin" value="maladie">
+            <span class="icon">💊</span>
+            <div class="fr">Maladie</div>
+            <div class="ar">مرض</div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Médecin traitant -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:13px;font-weight:600;color:var(--cnss-dark);text-transform:uppercase;letter-spacing:.03em;">Médecin Traitant</h3>
+        <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;color:var(--muted);direction:rtl;">الطبيب المعالج</span>
+      </div>
+
+      <div class="form-row col-2">
+        <div class="form-group">
+          <label>Nom du médecin <span class="ar-label">اسم الطبيب</span></label>
+          <input type="text" id="nom-medecin" placeholder="Dr. Nom Prénom">
+        </div>
+        <div class="form-group">
+          <label>Établissement de soins <span class="ar-label">المؤسسة العلاجية</span></label>
+          <input type="text" id="etablissement" placeholder="Nom de l'établissement">
+        </div>
+      </div>
+      <div class="form-row col-1">
+        <div class="form-group">
+          <label>INPE du Médecin <span class="ar-label">الرقم الوطني الاستدلالي للطبيب</span></label>
+          <div class="inpe-box">
+            <label>Saisir les 12 chiffres INPE du médecin</label>
+            <div class="inpe-digits" id="inpe-med-digits">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+              <input type="text" maxlength="1" class="inpe-d" oninput="jumpNext(this)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════ TAB 2: ACTES MÉDICAUX ══════ -->
+  <div class="section-card" id="tab-2">
+    <div class="card-head">
+      <h2>Description des Actes Effectués</h2>
+      <span class="ar">وصف العمليات المجراة</span>
+    </div>
+    <div class="card-body">
+
+      <div class="form-row col-1">
+        <div class="form-group">
+          <label>Code CIM-10 <span class="ar-label">رمز التشخيص</span></label>
+          <input type="text" id="cim10" placeholder="Ex: J18.9 (Pneumonie)" style="max-width:300px;">
+        </div>
+      </div>
+
+      <h4 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:8px;margin-top:4px;">Actes médicaux <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:400;text-transform:none;direction:rtl;">العمليات الطبية</span></h4>
+      <div style="overflow-x:auto;">
+        <table class="actes-table" id="table-actes">
+          <thead>
+            <tr>
+              <th style="min-width:110px;">Date des actes<br><span class="ar">تاريخ العمليات</span></th>
+              <th style="min-width:100px;">Code des actes<br><span class="ar">رمز العمليات</span></th>
+              <th style="min-width:80px;">Lettre clé + NGAP<br><span class="ar">معامل</span></th>
+              <th style="min-width:100px;">Montant facturé (Dhs)<br><span class="ar">المبلغ المفوتر</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-actes">
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Code"></td>
+              <td><input type="text" placeholder="K×Lettre"></td>
+              <td><input type="number" placeholder="0.00" min="0" step="0.01"></td>
+            </tr>
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Code"></td>
+              <td><input type="text" placeholder="K×Lettre"></td>
+              <td><input type="number" placeholder="0.00" min="0" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRow('tbody-actes', 4)">＋ Ajouter un acte</button>
+
+      <hr class="divider" style="margin-top:20px;">
+
+      <h4 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Actes Paramédicaux <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:400;text-transform:none;direction:rtl;">عمليات المساعدين الطبيين</span></h4>
+      <div style="overflow-x:auto;">
+        <table class="actes-table" id="table-paramedicaux">
+          <thead>
+            <tr>
+              <th>Date<br><span class="ar">التاريخ</span></th>
+              <th>Code<br><span class="ar">الرمز</span></th>
+              <th>Lettre clé + NGAP<br><span class="ar">معامل</span></th>
+              <th>Nbre d'actes<br><span class="ar">العدد</span></th>
+              <th>Montant (Dhs)<br><span class="ar">المبلغ</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-para">
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Code"></td>
+              <td><input type="text" placeholder="K×Lettre"></td>
+              <td><input type="number" placeholder="1" min="1"></td>
+              <td><input type="number" placeholder="0.00" min="0" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRow('tbody-para', 5)">＋ Ajouter un acte paramédical</button>
+
+      <div class="inpe-box" style="margin-top:20px;">
+        <label>INPE du Paramédical / Signature et Cachet <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:400;">توقيع وطابع المساعد الطبي</span></label>
+        <div class="sig-box" style="min-height:70px;margin-top:8px;">
+          <span class="icon">✍️</span>
+          <p>Zone de signature / Cachet du Paramédical</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════ TAB 3: BIOLOGIE & IMAGERIE ══════ -->
+  <div class="section-card" id="tab-3">
+    <div class="card-head">
+      <h2>Actes de Biologie, Radiologie et Imagerie</h2>
+      <span class="ar">عمليات الإحياء، الأشعة والصور</span>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x:auto;">
+        <table class="actes-table" id="table-bio">
+          <thead>
+            <tr>
+              <th>Date<br><span class="ar">التاريخ</span></th>
+              <th>Code des actes<br><span class="ar">رمز العمليات</span></th>
+              <th>Lettre clé + NABM<br><span class="ar">معامل + NABM</span></th>
+              <th>Montant facturé (Dhs)<br><span class="ar">المبلغ المفوتر</span></th>
+              <th>Type d'examen<br><span class="ar">نوع الفحص</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-bio">
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Code"></td>
+              <td><input type="text" placeholder="B×NABM"></td>
+              <td><input type="number" placeholder="0.00" step="0.01"></td>
+              <td>
+                <select>
+                  <option value="">-- Type --</option>
+                  <option>Biologie</option>
+                  <option>Radiologie</option>
+                  <option>IRM</option>
+                  <option>Scanner</option>
+                  <option>Échographie</option>
+                  <option>Endoscopie</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Code"></td>
+              <td><input type="text" placeholder="B×NABM"></td>
+              <td><input type="number" placeholder="0.00" step="0.01"></td>
+              <td>
+                <select>
+                  <option value="">-- Type --</option>
+                  <option>Biologie</option>
+                  <option>Radiologie</option>
+                  <option>IRM</option>
+                  <option>Scanner</option>
+                  <option>Échographie</option>
+                  <option>Endoscopie</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRowBio()">＋ Ajouter un examen</button>
+
+      <div class="inpe-box" style="margin-top:20px;">
+        <label>INPE du Radiologue / Biologiste et Cachet <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:400;">توقيع وطابع طبيب الأشعة أو الإحيائي</span></label>
+        <div class="sig-box" style="min-height:70px;margin-top:8px;">
+          <span class="icon">✍️</span>
+          <p>Zone de signature / Cachet du Radiologue ou Biologiste</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ TAB 4: ORDONNANCES ══════ -->
+  <div class="section-card" id="tab-4">
+    <div class="card-head">
+      <h2>Ordonnances Exécutées &amp; Dispositifs Médicaux</h2>
+      <span class="ar">جرد الوصفات التي تم تنفيذها والتجهيزات الطبية المموّنة</span>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x:auto;">
+        <table class="actes-table" id="table-ordo">
+          <thead>
+            <tr>
+              <th>Date d'exécution<br><span class="ar">تاريخ التنفيذ</span></th>
+              <th>Description médicament / dispositif<br><span class="ar">الوصف</span></th>
+              <th>Quantité<br><span class="ar">الكمية</span></th>
+              <th>Prix facturé (Dhs)<br><span class="ar">الثمن المفوتر</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ordo">
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Nom du médicament / dispositif"></td>
+              <td><input type="number" placeholder="1" min="1"></td>
+              <td><input type="number" placeholder="0.00" step="0.01"></td>
+            </tr>
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Nom du médicament / dispositif"></td>
+              <td><input type="number" placeholder="1" min="1"></td>
+              <td><input type="number" placeholder="0.00" step="0.01"></td>
+            </tr>
+            <tr class="data-row">
+              <td><input type="date"></td>
+              <td><input type="text" placeholder="Nom du médicament / dispositif"></td>
+              <td><input type="number" placeholder="1" min="1"></td>
+              <td><input type="number" placeholder="0.00" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRow('tbody-ordo', 4)">＋ Ajouter une ligne</button>
+
+      <hr class="divider" style="margin-top:20px;">
+
+      <h4 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Prestations non prises en charge par l'Organisme Gestionnaire <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:400;text-transform:none;direction:rtl;font-size:11px;">خدمات غير مشمولة بالتغطية</span></h4>
+      <div style="overflow-x:auto;">
+        <table class="actes-table">
+          <thead>
+            <tr>
+              <th>Nature de la prestation<br><span class="ar">نوع الخدمة</span></th>
+              <th>Prix Unitaire (Dhs)<br><span class="ar">السعر الوحدوي</span></th>
+              <th>Quantité<br><span class="ar">الكمية</span></th>
+              <th>Prix Total (Dhs)<br><span class="ar">المجموع</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-prestations">
+            <tr class="data-row">
+              <td><input type="text" placeholder="Description..."></td>
+              <td><input type="number" placeholder="0.00" step="0.01" oninput="calcTotal(this)"></td>
+              <td><input type="number" placeholder="1" min="1" oninput="calcTotal(this)"></td>
+              <td><input type="number" placeholder="0.00" step="0.01" readonly style="background:#f0f4f2;"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRowPrest()">＋ Ajouter une prestation</button>
+
+      <div class="inpe-box" style="margin-top:20px;">
+        <label>INPE du Pharmacien / Fournisseur et Cachet <span style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:400;">توقيع وطابع الصيدلاني أو مموّن التجهيزات الطبية</span></label>
+        <div class="sig-box" style="min-height:70px;margin-top:8px;">
+          <span class="icon">✍️</span>
+          <p>Zone de signature / Cachet du Pharmacien ou Fournisseur</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ TAB 5: RÉCAPITULATIF ══════ -->
+  <div class="section-card" id="tab-5">
+    <div class="card-head">
+      <h2>Récapitulatif &amp; Attestations</h2>
+      <span class="ar">الملخص والإشهادات</span>
+    </div>
+    <div class="card-body">
+
+      <!-- Recap fields (auto-filled) -->
+      <div style="background:var(--bg);border:1px solid var(--cnss-border);border-radius:8px;padding:16px;margin-bottom:20px;">
+        <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--cnss-dark);margin-bottom:14px;">Récapitulatif automatique</h4>
+        <div class="form-row col-3">
+          <div class="form-group">
+            <label>Assuré(e)</label>
+            <input type="text" id="recap-assure" readonly style="background:#e8f2ec;font-weight:600;">
+          </div>
+          <div class="form-group">
+            <label>N° Immatriculation</label>
+            <input type="text" id="recap-immat" readonly style="background:#e8f2ec;font-weight:600;">
+          </div>
+          <div class="form-group">
+            <label>Montant total (Dhs)</label>
+            <input type="number" id="recap-montant" readonly style="background:#e8f2ec;font-weight:700;color:var(--cnss-green);">
+          </div>
+        </div>
+        <div class="form-row col-2">
+          <div class="form-group">
+            <label>N° Dossier</label>
+            <input type="text" id="recap-dossier" readonly style="background:#e8f2ec;">
+          </div>
+          <div class="form-group">
+            <label>Type de soins</label>
+            <input type="text" id="recap-soin" readonly style="background:#e8f2ec;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="form-row col-3">
+        <div class="form-group">
+          <label class="required">Date et lieu (Assuré) <span class="ar-label">المؤمّن له</span></label>
+          <input type="date" id="date-assure">
+        </div>
+        <div class="form-group">
+          <label class="required">Date et lieu (Médecin) <span class="ar-label">الطبيب</span></label>
+          <input type="date" id="date-medecin">
+        </div>
+        <div class="form-group">
+          <label>Lieu <span class="ar-label">المكان</span></label>
+          <input type="text" placeholder="Ville">
+        </div>
+      </div>
+
+      <!-- Attestations -->
+      <div class="attestation-box" style="margin-top:16px;">
+        <p><strong>Je déclare les informations ci-dessus sincères et vérifiables.</strong></p>
+        <p class="ar">أصرح بمصداقية وصحة المعلومات المذكورة أعلاه.</p>
+      </div>
+
+      <div class="form-row col-2" style="margin-top:16px;">
+        <div class="form-group">
+          <label>Signature de l'Assuré(e) <span class="ar-label">توقيع المؤمّن له</span></label>
+          <div class="sig-box">
+            <span class="icon">✍️</span>
+            <p>Cliquer pour apposer la signature</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cachet &amp; Signature du Médecin traitant <span class="ar-label">توقيع وطابع الطبيب المعالج</span></label>
+          <div class="sig-box">
+            <span class="icon">🏥</span>
+            <p>Cachet et signature du médecin / établissement</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agency section -->
+      <hr class="divider" style="margin-top:20px;">
+      <div style="display:flex;gap:16px;">
+        <div style="flex:1;">
+          <h4 style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Cachet et Signature de l'Agence <span style="font-family:'IBM Plex Sans Arabic',sans-serif;">توقيع وطابع الوكالة</span></h4>
+          <div class="sig-box" style="min-height:80px;">
+            <span class="icon">🏢</span>
+            <p>Usage CNSS uniquement</p>
+          </div>
+          <div class="form-group" style="margin-top:10px;">
+            <label>Identification de l'agent</label>
+            <input type="text" placeholder="ID agent CNSS">
+          </div>
+        </div>
+        <div style="flex:1;">
+          <h4 style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Réservé à la DAMO <span style="font-family:'IBM Plex Sans Arabic',sans-serif;">خاص بمديرية التأمين الصحي الإجباري</span></h4>
+          <div class="sig-box" style="min-height:80px;">
+            <span class="icon">📋</span>
+            <p>Usage DAMO uniquement</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date reception -->
+      <div class="form-row col-2" style="margin-top:16px;">
+        <div class="form-group">
+          <label>Date d'arrivée <span class="ar-label">تاريخ الإيداع</span></label>
+          <input type="date" id="date-arrivee">
+        </div>
+        <div class="form-group">
+          <label>Date d'envoi au dossier <span class="ar-label">تاريخ الاستلام</span></label>
+          <input type="date" id="date-reception">
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div style="text-align:center;margin-top:24px;padding:20px;background:var(--cnss-light);border-radius:8px;border:1px solid var(--cnss-border);">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Veuillez vérifier toutes les informations avant de soumettre ou imprimer le formulaire.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-print" onclick="window.print()">🖨️ Imprimer</button>
+          <button class="btn btn-accent" onclick="submitForm()">✅ Soumettre le dossier</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <button class="btn btn-outline" id="btn-prev" onclick="prevTab()" disabled>← Précédent</button>
+  <span class="step-indicator" id="step-indicator">Étape 1 sur 6</span>
+  <button class="btn btn-primary" id="btn-next" onclick="nextTab()">Suivant →</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentTab = 0;
+  const totalTabs = 6;
+
+  function showTab(n) {
+    document.querySelectorAll('.section-card').forEach((c,i) => {
+      c.classList.toggle('visible', i === n);
+    });
+    document.querySelectorAll('.tab-btn').forEach((b,i) => {
+      b.classList.toggle('active', i === n);
+    });
+    // progress
+    for(let i=0; i<totalTabs; i++){
+      const s = document.getElementById('p'+i);
+      if(i < n) s.className = 'step done';
+      else if(i === n) s.className = 'step active';
+      else s.className = 'step';
+    }
+    currentTab = n;
+    document.getElementById('step-num').textContent = n+1;
+    document.getElementById('step-indicator').textContent = `Étape ${n+1} sur ${totalTabs}`;
+    document.getElementById('btn-prev').disabled = n === 0;
+    document.getElementById('btn-next').textContent = n === totalTabs-1 ? '✅ Terminer' : 'Suivant →';
+    document.getElementById('btn-next').className = n === totalTabs-1 ? 'btn btn-accent' : 'btn btn-primary';
+    // sync recap
+    if(n === 5) syncRecap();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function nextTab() {
+    if(currentTab < totalTabs-1) showTab(currentTab+1);
+  }
+  function prevTab() {
+    if(currentTab > 0) showTab(currentTab-1);
+  }
+
+  function selectSoin(el, val) {
+    document.querySelectorAll('#soins-grid .soin-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+  }
+
+  function toggleBenef(show) {
+    // benef fields always shown; CIN row shows or not
+    // nothing to hide here per se
+  }
+
+  function jumpNext(el) {
+    const inputs = el.closest('.inpe-digits').querySelectorAll('input');
+    const idx = Array.from(inputs).indexOf(el);
+    if(el.value && idx < inputs.length - 1) inputs[idx+1].focus();
+  }
+
+  function addRow(tbodyId, cols) {
+    const tbody = document.getElementById(tbodyId);
+    const tr = document.createElement('tr');
+    tr.className = 'data-row';
+    const types = cols === 5
+      ? ['date','text','text','number','number']
+      : cols === 4
+      ? ['date','text','text','number']
+      : ['text','number','number','number'];
+
+    const ph = cols === 5 ? ['','Code','K×Lettre','1','0.00']
+              : cols === 4 ? ['','Code','K×Lettre','0.00']
+              : ['Description...','0.00','1','0.00'];
+
+    types.forEach((t,i) => {
+      const td = document.createElement('td');
+      const inp = document.createElement('input');
+      inp.type = t; inp.placeholder = ph[i];
+      if(t === 'number') { inp.min = '0'; inp.step = '0.01'; }
+      td.appendChild(inp); tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+
+  function addRowBio() {
+    const tbody = document.getElementById('tbody-bio');
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr class="data-row">
+        <td><input type="date"></td>
+        <td><input type="text" placeholder="Code"></td>
+        <td><input type="text" placeholder="B×NABM"></td>
+        <td><input type="number" placeholder="0.00" step="0.01"></td>
+        <td><select><option value="">-- Type --</option><option>Biologie</option><option>Radiologie</option><option>IRM</option><option>Scanner</option><option>Échographie</option><option>Endoscopie</option></select></td>
+      </tr>`);
+  }
+
+  function addRowPrest() {
+    const tbody = document.getElementById('tbody-prestations');
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr class="data-row">
+        <td><input type="text" placeholder="Description..."></td>
+        <td><input type="number" placeholder="0.00" step="0.01" oninput="calcTotal(this)"></td>
+        <td><input type="number" placeholder="1" min="1" oninput="calcTotal(this)"></td>
+        <td><input type="number" placeholder="0.00" step="0.01" readonly style="background:#f0f4f2;"></td>
+      </tr>`);
+  }
+
+  function calcTotal(el) {
+    const row = el.closest('tr');
+    const cells = row.querySelectorAll('td');
+    const pu = parseFloat(cells[1].querySelector('input').value) || 0;
+    const qty = parseFloat(cells[2].querySelector('input').value) || 0;
+    cells[3].querySelector('input').value = (pu * qty).toFixed(2);
+  }
+
+  function syncRecap() {
+    document.getElementById('recap-assure').value = document.getElementById('nom-assure').value || '—';
+    document.getElementById('recap-immat').value = document.getElementById('num-immat').value || '—';
+    document.getElementById('recap-montant').value = document.getElementById('montant').value || '0.00';
+    document.getElementById('recap-dossier').value = document.getElementById('num-dossier').value || '—';
+    const sel = document.querySelector('#soins-grid .soin-card.selected');
+    document.getElementById('recap-soin').value = sel ? sel.querySelector('.fr').textContent : '—';
+  }
+
+  function submitForm() {
+    showToast('✅ Dossier soumis avec succès! Vous recevrez une confirmation par courrier.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+</script>
+</body>
+</html>
